@@ -8,6 +8,7 @@ import {
   CalendarDays,
   ClipboardList,
   Compass,
+  Fish,
   GraduationCap,
   Images,
   MessageSquareHeart,
@@ -26,6 +27,7 @@ const BOLIMLAR = [
   { nom: "Lahzalar", href: "/admin/lahzalar", Ikona: Images },
   { nom: "Fikrlar", href: "/admin/fikrlar", Ikona: MessageSquareHeart },
   { nom: "Sertifikatlar", href: "/admin/sertifikatlar", Ikona: GraduationCap },
+  { nom: "MiroFish", href: "/admin/mirofish", Ikona: Fish },
   { nom: "Sozlamalar", href: "/admin/sozlamalar", Ikona: Settings },
 ];
 
