@@ -92,7 +92,7 @@ export default async function BoshSahifa() {
 
       <HikoyalarQatori
         guruhlar={hikoyalar}
-        men={profil.toldirilgan ? { toliq_ism: profil.toliq_ism, avatar_url: profil.avatar_url } : null}
+        men={profil.toldirilgan ? { id: profil.id, toliq_ism: profil.toliq_ism, avatar_url: profil.avatar_url } : null}
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">

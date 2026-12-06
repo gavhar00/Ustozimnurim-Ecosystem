@@ -6,7 +6,7 @@ import type { AdminHolati } from "@/app/admin/amallar";
 
 function yangila() {
   revalidatePath("/admin/vazifalar");
-  revalidatePath("/amaliyot");
+  revalidatePath("/panel/kurslarim");
 }
 
 /** Fayl brauzerdan to‘g‘ridan-to‘g‘ri omborga yuklanadi; bu yerga faqat yo‘l keladi. */

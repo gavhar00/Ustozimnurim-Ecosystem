@@ -97,16 +97,35 @@ export async function lahzaYarat(kirish: {
   matn: string;
   rasmlar: string[];
 }): Promise<AmalNatijasi<LahzaPost>> {
+  return yaratish(kirish, false);
+}
+
+/** Yangi Lahza (Stories): faqat bosh sahifadagi qatorda 24 soat ko‘rinadi, lentaga tushmaydi. */
+export async function hikoyaYarat(kirish: {
+  matn: string;
+  rasmlar: string[];
+}): Promise<AmalNatijasi<LahzaPost>> {
+  return yaratish(kirish, true);
+}
+
+const HIKOYA_MAKS_SOZ = 100;
+
+async function yaratish(
+  kirish: { matn: string; rasmlar: string[] },
+  hikoya: boolean,
+): Promise<AmalNatijasi<LahzaPost>> {
   const k = await kirganFoydalanuvchi();
   if (xatoMi(k)) return { ok: false, xato: k.xato };
 
   const matn = typeof kirish?.matn === "string" ? kirish.matn.replace(/\r\n/g, "\n").trim() : "";
-  if (sozlarSoni(matn) > LAHZA_MAKS_SOZ) {
-    return { ok: false, xato: `Matn ${LAHZA_MAKS_SOZ} ta so‘zdan oshmasligi kerak.` };
+  const maksSoz = hikoya ? HIKOYA_MAKS_SOZ : LAHZA_MAKS_SOZ;
+  if (sozlarSoni(matn) > maksSoz) {
+    return { ok: false, xato: `Matn ${maksSoz} ta so‘zdan oshmasligi kerak.` };
   }
   if (matn.length > 60000) return { ok: false, xato: "Matn juda uzun." };
   const rasmlar = rasmlarniTekshir(kirish?.rasmlar ?? [], k.id);
   if (!rasmlar) return { ok: false, xato: "Rasmlar noto‘g‘ri yuklangan. Qayta urinib ko‘ring." };
+  if (hikoya && rasmlar.length > 1) return { ok: false, xato: "Lahzaga bitta rasm qo‘shish mumkin." };
   if (!matn && rasmlar.length === 0) {
     return { ok: false, xato: "Matn yozing yoki rasm qo‘shing." };
   }
@@ -120,6 +139,7 @@ export async function lahzaYarat(kirish: {
       rasm_url: rasmlar[0] ?? null,
       rozilik: true,
       holat: "tasdiqlangan",
+      hikoya,
     })
     .select(USTUNLAR)
     .single();
@@ -128,7 +148,8 @@ export async function lahzaYarat(kirish: {
     return { ok: false, xato: "Lahzani joylab bo‘lmadi. Qayta urinib ko‘ring." };
   }
   const [lahza] = await lahzalarniTayyorla(k.supabase, [data as never], k.id);
-  revalidatsiya();
+  if (hikoya) revalidatePath("/lenta");
+  else revalidatsiya();
   return { ok: true, malumot: lahza };
 }
 

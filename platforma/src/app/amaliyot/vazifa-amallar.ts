@@ -27,7 +27,7 @@ export async function vazifaniBoshla(vazifaId: string): Promise<AmalNatijasi<{ m
   if (!profil || !supabase) return { ok: false, xato: "Avval tizimga kiring." };
   const { data, error } = await supabase.rpc("vazifa_boshlash", { p_vazifa: vazifaId });
   if (error) return { ok: false, xato: xabarOl(error.message) };
-  revalidatePath("/amaliyot");
+  revalidatePath("/panel/kurslarim");
   return { ok: true, malumot: { muddat: String(data) } };
 }
 
@@ -54,6 +54,6 @@ export async function vazifaniSaqla(
     p_yakuniy: yakuniy,
   });
   if (error) return { ok: false, xato: xabarOl(error.message) };
-  revalidatePath("/amaliyot");
+  revalidatePath("/panel/kurslarim");
   return { ok: true, malumot: { topshirilgan: yakuniy } };
 }

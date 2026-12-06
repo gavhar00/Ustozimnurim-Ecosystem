@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** Panel ichidagi "Amaliyot" havolasi to‘liq muharrir sahifasiga olib boradi. */
+/** Panel ichidagi "Amaliyot" havolasi «Kurslarim» ichidagi bo‘limga olib boradi. */
 export default function Sahifa() {
-  redirect("/amaliyot");
+  redirect("/panel/kurslarim?tab=amaliyot");
 }

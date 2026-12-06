@@ -40,7 +40,7 @@ export async function kodniSaqla(
       .select("id")
       .maybeSingle();
     if (error || !data) return { ok: false, xato: "Kodni yangilab bo‘lmadi." };
-    revalidatePath("/amaliyot");
+    revalidatePath("/panel/kurslarim");
     return { ok: true, malumot: { id: data.id } };
   }
   const { data, error } = await supabase
@@ -54,7 +54,7 @@ export async function kodniSaqla(
       xato: `Kodni saqlab bo‘lmadi. Eng ko‘pi bilan ${KOD_MAKS_SONI} ta kod saqlash mumkin.`,
     };
   }
-  revalidatePath("/amaliyot");
+  revalidatePath("/panel/kurslarim");
   return { ok: true, malumot: { id: data.id } };
 }
 
@@ -64,6 +64,6 @@ export async function kodniOchir(id: string): Promise<AmalNatijasi> {
   if (!profil || !supabase) return { ok: false, xato: "Avval tizimga kiring." };
   const { error } = await supabase.from("amaliyot_kodlari").delete().eq("id", id);
   if (error) return { ok: false, xato: "O‘chirib bo‘lmadi." };
-  revalidatePath("/amaliyot");
+  revalidatePath("/panel/kurslarim");
   return { ok: true, malumot: undefined };
 }

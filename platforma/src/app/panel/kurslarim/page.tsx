@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
+import { AmaliyotBolimi } from "@/components/amaliyot/amaliyot-bolimi";
 import { KursJarayoni } from "@/components/panel/kurs-jarayoni";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -7,14 +9,50 @@ import { PaydoElement, PaydoRoyxat } from "@/components/ui/harakat";
 import { profilTalabQil } from "@/lib/auth";
 import { kurslarRoyxati } from "@/lib/data/kurslar";
 import { yozilganKurslar } from "@/lib/data/panel";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Mening kurslarim",
   robots: { index: false, follow: false },
 };
 
-export default async function KurslarimSahifasi() {
+export default async function KurslarimSahifasi({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; bolim?: string }>;
+}) {
   const profil = await profilTalabQil("/panel/kurslarim");
+  const { tab, bolim } = await searchParams;
+  const amaliyot = tab === "amaliyot";
+  const tablar = (
+    <div role="tablist" aria-label="Kurslarim bo‘limlari" className="mb-6 flex w-fit gap-1 rounded-full border border-border-subtle p-0.5">
+      {[
+        ["kurslar", "Kurslarim", "/panel/kurslarim"],
+        ["amaliyot", "Amaliyot", "/panel/kurslarim?tab=amaliyot"],
+      ].map(([k, n, h]) => (
+        <Link
+          key={k}
+          href={h}
+          role="tab"
+          aria-selected={(k === "amaliyot") === amaliyot}
+          className={cn(
+            "rounded-full px-5 py-1.5 text-sm font-extrabold transition-colors",
+            (k === "amaliyot") === amaliyot ? "bg-gold-400 text-ink-950" : "text-fg-muted hover:text-fg",
+          )}
+        >
+          {n}
+        </Link>
+      ))}
+    </div>
+  );
+  if (amaliyot) {
+    return (
+      <>
+        {tablar}
+        <AmaliyotBolimi profilId={profil.id} erkin={bolim === "erkin"} />
+      </>
+    );
+  }
   const [yozilgan, hammasi] = await Promise.all([yozilganKurslar(profil.id), kurslarRoyxati()]);
   // O‘qiyotganlar (tugatilmagan) tepada, tugatilganlar keyin.
   const tugadi = (k: (typeof yozilgan)[number]) => k.darslar_soni > 0 && k.tugatilgan_darslar >= k.darslar_soni;
@@ -24,6 +62,7 @@ export default async function KurslarimSahifasi() {
 
   return (
     <>
+      {tablar}
       <header>
         <h1 className="text-2xl font-black leading-tight sm:text-3xl">
           Mening kurslarim
