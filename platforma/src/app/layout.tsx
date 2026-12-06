@@ -5,7 +5,6 @@ import "./globals.css";
 import { Navbar } from "@/components/layout/navbar";
 import { PastkiMenyu } from "@/components/layout/pastki-menyu";
 import { Footer } from "@/components/layout/footer";
-import { KlaviaturaYorliqlari } from "@/components/ui/klaviatura-yorliqlari";
 import { HarakatSozlamasi } from "@/components/ui/harakat";
 import { AiMentorWidget } from "@/components/ai/ai-mentor-widget";
 import { joriyProfil } from "@/lib/auth";
@@ -57,23 +56,6 @@ export const metadata: Metadata = {
     description: "O‘zbek tilidagi interaktiv dasturlash platformasi.",
   },
   robots: { index: true, follow: true },
-  appleWebApp: {
-    capable: true,
-    title: "UstozimNurim",
-    statusBarStyle: "black-translucent",
-    startupImage: [
-      { url: "/ilova/boshlash-1290x2796.png", media: "(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" },
-      { url: "/ilova/boshlash-1179x2556.png", media: "(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)" },
-      { url: "/ilova/boshlash-1284x2778.png", media: "(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)" },
-      { url: "/ilova/boshlash-1170x2532.png", media: "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" },
-      { url: "/ilova/boshlash-1125x2436.png", media: "(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" },
-      { url: "/ilova/boshlash-828x1792.png", media: "(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" },
-      { url: "/ilova/boshlash-750x1334.png", media: "(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" },
-      { url: "/ilova/boshlash-1242x2688.png", media: "(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)" },
-      { url: "/ilova/boshlash-1536x2048.png", media: "(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)" },
-      { url: "/ilova/boshlash-1668x2388.png", media: "(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)" },
-    ],
-  },
 };
 
 export const viewport: Viewport = {
@@ -109,7 +91,6 @@ export default async function RootLayout({
       </head>
       <body className={`${nunito.variable} ${monoCode.variable} antialiased`}>
         <KirishAnimatsiyasi />
-        <KlaviaturaYorliqlari />
         <a
           href="#asosiy-kontent"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-gold-400 focus:px-5 focus:py-2.5 focus:font-bold focus:text-ink-950"
