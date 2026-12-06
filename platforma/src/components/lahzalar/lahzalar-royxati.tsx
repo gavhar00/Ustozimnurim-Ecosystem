@@ -21,8 +21,6 @@ export function LahzalarRoyxati({
   men,
   tadbir,
   toldirilmagan,
-  yozishsiz = false,
-  faqatYozish = false,
 }: {
   boshlangich: LahzaPost[];
   davomi: string | null;
@@ -30,10 +28,6 @@ export function LahzalarRoyxati({
   men: Yozuvchi | null;
   tadbir?: string | null;
   toldirilmagan?: boolean;
-  /** true bo‘lsa yozish maydoni ko‘rsatilmaydi (masalan, bosh sahifada): faqat ommaviy lenta. */
-  yozishsiz?: boolean;
-  /** true bo‘lsa faqat yozish maydoni ko‘rsatiladi (boshqalar lahzalari chiqmaydi): «Lahzalarim» sahifasi. */
-  faqatYozish?: boolean;
 }) {
   const router = useRouter();
   const [lahzalar, setLahzalar] = useState(boshlangich);
@@ -66,24 +60,9 @@ export function LahzalarRoyxati({
     );
   }
 
-  if (faqatYozish && men) {
-    return (
-      <div className="space-y-4">
-        <LahzaYozish men={men} yaratildi={() => router.refresh()} />
-        <p className="text-center text-sm text-fg-muted">
-          Joylangan lahzalar{" "}
-          <Link href="/lenta" className="font-bold text-gold-300 hover:text-gold-200">
-            bosh sahifada
-          </Link>{" "}
-          ko‘rinadi.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-5">
-      {yozishsiz ? null : men ? (
+      {men ? (
         <LahzaYozish
           men={men}
           yaratildi={(l) => setLahzalar((eski) => [l, ...eski.filter((p) => p.id !== l.id)])}
