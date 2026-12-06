@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 type Bolim = { nom: string; href: string; faol: string[]; Ikona: LucideIcon; belgi?: boolean };
 
 /**
- * Tizimga kirgan foydalanuvchi uchun telefon pastki navigatsiyasi: 7 ta bo‘lim.
+ * Tizimga kirgan foydalanuvchi uchun telefon pastki navigatsiyasi.
+ * Faqat ishlaydigan bo‘limlar bor; yangi bo‘lim tayyor bo‘lganda shu ro‘yxatga qo‘shiladi.
  */
 const BOLIMLAR: Bolim[] = [
   { nom: "Bosh sahifa", href: "/lenta", faol: ["/lenta", "/panel$"], Ikona: Home },
