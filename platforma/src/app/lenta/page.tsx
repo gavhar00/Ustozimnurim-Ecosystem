@@ -3,10 +3,12 @@ import Link from "next/link";
 import { CalendarDays, Flame, GraduationCap, Users } from "lucide-react";
 import { Container } from "@/components/ui/primitives";
 import { LahzalarRoyxati } from "@/components/lahzalar/lahzalar-royxati";
+import { HikoyalarQatori } from "@/components/lahzalar/hikoyalar-qatori";
 import { DuelBanneri } from "@/components/bosh-sahifa/duel-banneri";
 import { TopRoyxati } from "@/components/duel/top-royxati";
 import { profilTalabQil } from "@/lib/auth";
 import { lahzalarLentasi } from "@/lib/data/lahzalar-lenta";
+import { lahzaHikoyalari } from "@/lib/data/lahzalar-hikoya";
 import { duelRaqiblari, duelTop, meningDuellarim, meningStatistikam } from "@/lib/data/duel";
 import { yozilganKurslar } from "@/lib/data/panel";
 import { kelayotganTadbirlar, onlaynFoydalanuvchilar } from "@/lib/data/tadbirlar";
@@ -39,7 +41,8 @@ export default async function BoshSahifa() {
   const profil = await profilTalabQil("/lenta");
   const supabase = await supabaseServer();
 
-  const [lahzalar, raqiblar, duellar, haftalik, stat, kurslar, tadbirlar, onlayn] = await Promise.all([
+  const [hikoyalar, lahzalar, raqiblar, duellar, haftalik, stat, kurslar, tadbirlar, onlayn] = await Promise.all([
+    lahzaHikoyalari(),
     lahzalarLentasi(profil.id),
     duelRaqiblari(profil.id),
     meningDuellarim(profil.id),
@@ -64,7 +67,7 @@ export default async function BoshSahifa() {
   const birinchiIsm = profil.toliq_ism.split(" ")[0];
 
   return (
-    <Container className="max-w-6xl py-6 sm:py-8">
+    <Container className="max-w-6xl overflow-x-clip py-6 sm:py-8">
       <header className="surface-card relative mb-6 overflow-hidden p-5 sm:p-7">
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 size-64 rounded-full bg-gold-500/15 blur-[90px]" />
         <h1 className="text-2xl font-black sm:text-4xl">
@@ -87,6 +90,11 @@ export default async function BoshSahifa() {
         </dl>
       </header>
 
+      <HikoyalarQatori
+        guruhlar={hikoyalar}
+        men={profil.toldirilgan ? { toliq_ism: profil.toliq_ism, avatar_url: profil.avatar_url } : null}
+      />
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <main className="min-w-0">
           {lahzalar ? (
@@ -101,7 +109,8 @@ export default async function BoshSahifa() {
           ) : null}
         </main>
 
-        <aside className="space-y-5">
+        <aside className="self-start lg:sticky lg:top-24">
+          <div className="space-y-5 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           <DuelBanneri raqiblar={raqiblar} takliflarSoni={takliflar} />
           <TopRoyxati qatorlar={haftalik} haftalik bosh="Haftalik TOP 10" />
 
@@ -160,6 +169,7 @@ export default async function BoshSahifa() {
               </ul>
             )}
           </section>
+          </div>
         </aside>
       </div>
     </Container>
