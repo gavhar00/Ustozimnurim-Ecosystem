@@ -2,8 +2,8 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { mualliflarXaritasi } from "@/lib/data/lenta";
 import type { LentaMuallif } from "@/lib/lenta-turlari";
 
-/** Hikoya (Stories) qatorida ko‘rsatiladigan lahzalar muddati (soat). */
-export const HIKOYA_SOATLARI = 24;
+/** Hikoya (Stories) qatorida ko‘rsatiladigan oxirgi kunlardagi lahzalar. */
+export const HIKOYA_KUNLARI = 7;
 const MAKS_LAHZA = 80;
 
 export type HikoyaLahza = {
@@ -20,16 +20,15 @@ export type HikoyaGuruh = {
   oxirgi: string;
 };
 
-/** Oxirgi 24 soatdagi hikoyalar (hikoya = true), mualliflar bo‘yicha guruhlangan; yangisi birinchi. */
+/** Oxirgi kunlardagi (repost bo‘lmagan) lahzalar, mualliflar bo‘yicha guruhlangan; yangisi birinchi. */
 export async function lahzaHikoyalari(): Promise<HikoyaGuruh[]> {
   const supabase = await supabaseServer();
   if (!supabase) return [];
-  const dan = new Date(Date.now() - HIKOYA_SOATLARI * 3600000).toISOString();
+  const dan = new Date(Date.now() - HIKOYA_KUNLARI * 86400000).toISOString();
   const { data, error } = await supabase
     .from("lahzalar")
     .select("id, profil_id, matn, rasmlar, yaratilgan")
     .eq("holat", "tasdiqlangan")
-    .eq("hikoya", true)
     .is("asl_id", null)
     .gte("yaratilgan", dan)
     .order("yaratilgan", { ascending: false })
