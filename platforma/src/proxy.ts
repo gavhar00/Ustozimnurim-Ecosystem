@@ -26,7 +26,7 @@ const tegadi = (yol: string, royxat: string[]) =>
   royxat.some((p) => yol === p || yol.startsWith(`${p}/`));
 
 export async function proxy(request: NextRequest) {
-  const javob = NextResponse.next({ request });
+  let javob = NextResponse.next({ request });
   const yol = request.nextUrl.pathname;
 
   const himoyalangan = tegadi(yol, HIMOYALANGAN) || DARSLAR_YOLI.test(yol);
@@ -43,6 +43,11 @@ export async function proxy(request: NextRequest) {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
+        // Yangilangan token shu so‘rovdagi server sahifalariga ham yetib borishi shart,
+        // aks holda ular eski (muddati o‘tgan) token bilan qayta yangilashga urinib,
+        // sessiyani bekor qilib yuboradi va foydalanuvchi har safar qayta kirishga majbur bo‘ladi.
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        javob = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) =>
           javob.cookies.set(name, value, options),
         );

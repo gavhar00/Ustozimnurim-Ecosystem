@@ -199,6 +199,7 @@ export async function laykchilarniOl(lahzaId: string): Promise<AmalNatijasi<Lahz
 export async function repostniAlmashtir(
   aslId: string,
   hozirRepost: boolean,
+  izoh = "",
 ): Promise<AmalNatijasi<{ repostlar_soni: number; ozim_repost: boolean; repost: LahzaPost | null }>> {
   const k = await kirganFoydalanuvchi();
   if (xatoMi(k)) return { ok: false, xato: k.xato };
@@ -214,7 +215,7 @@ export async function repostniAlmashtir(
   } else {
     const { data, error } = await k.supabase
       .from("lahzalar")
-      .insert({ profil_id: k.id, asl_id: aslId, matn: "", rozilik: true, holat: "tasdiqlangan" })
+      .insert({ profil_id: k.id, asl_id: aslId, matn: matnTozala(izoh, 1000), rozilik: true, holat: "tasdiqlangan" })
       .select(USTUNLAR)
       .single();
     if (error || !data) {

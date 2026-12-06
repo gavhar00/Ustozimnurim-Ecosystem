@@ -3,9 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, CheckCheck, FileText, Paperclip, Search, Send, Swords, X } from "lucide-react";
+import { ArrowLeft, Check, CheckCheck, CornerUpLeft, FileText, Pencil, Paperclip, Search, Send, Swords, Trash2, X } from "lucide-react";
 import { MuallifAvatari } from "@/components/lenta/muallif-avatari";
-import { suhbatlarniOl, suhbatniOl, xabarYubor } from "@/app/xabarlar/amallar";
+import { suhbatlarniOl, suhbatniOl, xabarOchir, xabarReaksiya, xabarTahrirla, xabarYubor } from "@/app/xabarlar/amallar";
 import { supabaseBrauzer } from "@/lib/supabase/client";
 import { qiyinlikNomi, yonalishNomi } from "@/lib/duel-turlari";
 import {
@@ -13,6 +13,7 @@ import {
   XABAR_FAYL_TURLARI,
   XABAR_MAKS_BAYT,
   XABAR_MAKS_MATN,
+  XABAR_REAKSIYALARI,
   hajmMatni,
   type Suhbat,
   type SuhbatDueli,
@@ -62,15 +63,36 @@ function DuelKartasi({ d, boshqaIsm }: { d: SuhbatDueli; boshqaIsm: string }) {
   );
 }
 
-function Pufak({ x }: { x: Xabar }) {
+type PufakAmallari = {
+  javob: (x: Xabar) => void;
+  tahrir: (x: Xabar) => void;
+  ochir: (x: Xabar) => void;
+  reaksiya: (x: Xabar, emoji: string) => void;
+};
+
+function Pufak({ x, amal }: { x: Xabar; amal: PufakAmallari }) {
+  const [menyu, setMenyu] = useState(false);
+  const reaksiyalar = [x.reaksiya?.men, x.reaksiya?.boshqa].filter((e): e is string => !!e);
   return (
-    <div className={cn("flex", x.men ? "justify-end" : "justify-start")}>
+    <div className={cn("group relative flex", x.men ? "justify-end" : "justify-start")}>
       <div
         className={cn(
           "max-w-[82%] rounded-2xl px-3.5 py-2 text-sm",
           x.men ? "rounded-br-md bg-gold-400 text-ink-950" : "rounded-bl-md border border-border-subtle bg-bg-elevated",
         )}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          setMenyu((v) => !v);
+        }}
       >
+        {x.javob ? (
+          <div className={cn("mb-1 rounded-lg border-l-4 px-2 py-1 text-xs", x.men ? "border-ink-950/60 bg-ink-950/10" : "border-gold-400 bg-gold-400/10")}>
+            <p className="font-extrabold">{x.javob.men ? "Siz" : "Suhbatdosh"}</p>
+            <p className="line-clamp-2 break-words opacity-80">
+              {x.javob.matn ?? (x.javob.fayl_turi === "rasm" ? "Rasm" : x.javob.fayl_nomi ?? "Fayl")}
+            </p>
+          </div>
+        ) : null}
         {x.fayl_url && x.fayl_turi === "rasm" ? (
           <a href={x.fayl_url} target="_blank" rel="noopener noreferrer" className="mb-1 block overflow-hidden rounded-xl">
             <Image
@@ -103,6 +125,7 @@ function Pufak({ x }: { x: Xabar }) {
         ) : null}
         {x.matn ? <p className="whitespace-pre-wrap break-words">{x.matn}</p> : null}
         <p className={cn("mt-0.5 flex items-center justify-end gap-1 text-[0.65rem]", x.men ? "text-ink-950/70" : "text-fg-muted")}>
+          {x.tahrirlangan ? <span>tahrirlangan</span> : null}
           <span suppressHydrationWarning>{vaqt(x.yaratilgan)}</span>
           {x.men ? (
             x.oqilgan ? (
@@ -112,7 +135,66 @@ function Pufak({ x }: { x: Xabar }) {
             )
           ) : null}
         </p>
+        {reaksiyalar.length ? (
+          <p className="mt-1 flex gap-1 text-sm" aria-label="Reaksiyalar">
+            {reaksiyalar.map((e, i) => (
+              <span key={i} className="rounded-full bg-bg/70 px-1.5 text-xs text-fg">{e}</span>
+            ))}
+          </p>
+        ) : null}
       </div>
+      <button
+        type="button"
+        onClick={() => setMenyu((v) => !v)}
+        aria-label="Xabar amallari"
+        className={cn(
+          "absolute top-0 hidden size-7 items-center justify-center rounded-full bg-bg-elevated text-xs shadow group-hover:inline-flex",
+          x.men ? "right-[calc(82%+0.25rem)] sm:right-auto sm:left-0" : "left-[calc(82%+0.25rem)] sm:left-auto sm:right-0",
+          menyu && "inline-flex",
+        )}
+      >
+        ⋯
+      </button>
+      {menyu ? (
+        <div
+          role="menu"
+          className={cn(
+            "absolute top-8 z-20 w-56 rounded-2xl border border-border-subtle bg-bg-elevated p-2 shadow-xl",
+            x.men ? "right-0" : "left-0",
+          )}
+        >
+          <div className="mb-1 flex flex-wrap justify-between">
+            {XABAR_REAKSIYALARI.map((e) => (
+              <button
+                key={e}
+                type="button"
+                onClick={() => {
+                  amal.reaksiya(x, e);
+                  setMenyu(false);
+                }}
+                className={cn("size-8 rounded-full text-base hover:bg-gold-400/15", x.reaksiya?.men === e && "bg-gold-400/25")}
+                aria-label={`Reaksiya ${e}`}
+              >
+                {e}
+              </button>
+            ))}
+          </div>
+          <button type="button" role="menuitem" onClick={() => { amal.javob(x); setMenyu(false); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-gold-400/10">
+            <CornerUpLeft className="size-4" aria-hidden="true" /> Javob berish
+          </button>
+          {x.men && x.matn ? (
+            <button type="button" role="menuitem" onClick={() => { amal.tahrir(x); setMenyu(false); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-gold-400/10">
+              <Pencil className="size-4" aria-hidden="true" /> Tahrirlash
+            </button>
+          ) : null}
+          {x.men ? (
+            <button type="button" role="menuitem" onClick={() => { amal.ochir(x); setMenyu(false); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-red-400 hover:bg-red-400/10">
+              <Trash2 className="size-4" aria-hidden="true" /> O‘chirish
+            </button>
+          ) : null}
+          <button type="button" onClick={() => setMenyu(false)} className="mt-1 w-full rounded-lg px-2 py-1 text-xs text-fg-muted hover:bg-gold-400/10">Yopish</button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -134,6 +216,8 @@ export function XabarlarOynasi({
   const [fayl, setFayl] = useState<File | null>(null);
   const [yuborilmoqda, setYuborilmoqda] = useState(false);
   const [xato, setXato] = useState("");
+  const [javobXabar, setJavobXabar] = useState<Xabar | null>(null);
+  const [tahrirXabar, setTahrirXabar] = useState<Xabar | null>(null);
   const oxiri = useRef<HTMLDivElement>(null);
   const fayliTanlash = useRef<HTMLInputElement>(null);
 
@@ -203,6 +287,45 @@ export function XabarlarOynasi({
   const tanlanganSuhbat = suhbatlar.find((s) => s.id === tanlangan) ?? null;
   const boshqaIsm = joriy?.boshqa.toliq_ism ?? tanlanganSuhbat?.toliq_ism ?? "";
 
+  async function yangila() {
+    if (!tanlangan) return;
+    const yangi = await suhbatniOl(tanlangan);
+    if (yangi) setMalumot(yangi);
+    suhbatlarniOl().then(setSuhbatlar).catch(() => undefined);
+  }
+
+  const amallar: PufakAmallari = {
+    javob: (x) => {
+      setTahrirXabar(null);
+      setJavobXabar(x);
+    },
+    tahrir: (x) => {
+      setJavobXabar(null);
+      setTahrirXabar(x);
+      setMatn(x.matn ?? "");
+      setFayl(null);
+    },
+    ochir: (x) => {
+      if (!window.confirm("Xabar ikkala tomonda ham o‘chadi. Davom etasizmi?")) return;
+      xabarOchir(x.id).then((r) => {
+        if (!r.ok) setXato(r.xato);
+        void yangila();
+      });
+    },
+    reaksiya: (x, emoji) => {
+      xabarReaksiya(x.id, emoji).then((r) => {
+        if (!r.ok) setXato(r.xato);
+        void yangila();
+      });
+    },
+  };
+
+  function bekorQil() {
+    setJavobXabar(null);
+    setTahrirXabar(null);
+    setMatn("");
+  }
+
   function faylTanla(f: File | null) {
     setXato("");
     if (!f) return setFayl(null);
@@ -220,6 +343,17 @@ export function XabarlarOynasi({
     if (!t && !fayl) return;
     setYuborilmoqda(true);
     setXato("");
+    if (tahrirXabar) {
+      try {
+        const r = await xabarTahrirla(tahrirXabar.id, t);
+        if (!r.ok) return setXato(r.xato);
+        bekorQil();
+        await yangila();
+      } finally {
+        setYuborilmoqda(false);
+      }
+      return;
+    }
     try {
       let yuk: { url: string; nomi: string; turi: "rasm" | "fayl"; hajmi: number } | undefined;
       if (fayl) {
@@ -233,15 +367,14 @@ export function XabarlarOynasi({
         const { data } = sb.storage.from(XABAR_BUCKET).getPublicUrl(yol);
         yuk = { url: data.publicUrl, nomi: fayl.name, turi: mime.startsWith("image/") ? "rasm" : "fayl", hajmi: fayl.size };
       }
-      const r = await xabarYubor(tanlangan, t, yuk);
+      const r = await xabarYubor(tanlangan, t, yuk, javobXabar?.id ?? null);
       if (!r.ok) {
         setXato(r.xato);
       } else {
         setMatn("");
         setFayl(null);
-        const yangi = await suhbatniOl(tanlangan);
-        if (yangi) setMalumot(yangi);
-        suhbatlarniOl().then(setSuhbatlar).catch(() => undefined);
+        setJavobXabar(null);
+        await yangila();
       }
     } catch (e) {
       setXato(e instanceof Error ? e.message : "Xabarni yuborib bo‘lmadi.");
@@ -279,7 +412,7 @@ export function XabarlarOynasi({
                 )}
               >
                 <span className="relative">
-                  <MuallifAvatari ism={s.toliq_ism} url={s.avatar_url} className="size-11" />
+                  <MuallifAvatari ism={s.toliq_ism} url={s.avatar_url} className="size-12" />
                   {s.onlayn ? (
                     <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-bg bg-emerald-400" aria-label="Onlayn" />
                   ) : null}
@@ -338,7 +471,7 @@ export function XabarlarOynasi({
               >
                 <ArrowLeft className="size-5" aria-hidden="true" />
               </button>
-              <MuallifAvatari ism={boshqaIsm} url={joriy?.boshqa.avatar_url ?? tanlanganSuhbat?.avatar_url ?? null} className="size-10" />
+              <MuallifAvatari ism={boshqaIsm} url={joriy?.boshqa.avatar_url ?? tanlanganSuhbat?.avatar_url ?? null} className="size-11" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-black">{boshqaIsm}</p>
                 <p className="text-xs text-fg-muted">
@@ -372,7 +505,7 @@ export function XabarlarOynasi({
                     {sarlavha ? (
                       <p className="my-2 text-center text-[0.7rem] font-bold text-fg-muted" suppressHydrationWarning>{k}</p>
                     ) : null}
-                    {e.tur === "xabar" ? <Pufak x={e.x} /> : <DuelKartasi d={e.d} boshqaIsm={boshqaIsm} />}
+                    {e.tur === "xabar" ? <Pufak x={e.x} amal={amallar} /> : <DuelKartasi d={e.d} boshqaIsm={boshqaIsm} />}
                   </div>
                 );
               })}
@@ -387,6 +520,18 @@ export function XabarlarOynasi({
               className="border-t border-border-subtle p-3"
             >
               {xato ? <p role="alert" className="mb-2 text-xs font-bold text-red-400">{xato}</p> : null}
+              {javobXabar || tahrirXabar ? (
+                <p className="mb-2 flex items-center gap-2 rounded-xl border-l-4 border-gold-400 bg-bg/60 px-3 py-1.5 text-xs">
+                  {tahrirXabar ? <Pencil className="size-3.5 shrink-0" aria-hidden="true" /> : <CornerUpLeft className="size-3.5 shrink-0" aria-hidden="true" />}
+                  <span className="min-w-0 flex-1 truncate">
+                    <b>{tahrirXabar ? "Tahrirlash" : "Javob"}: </b>
+                    {(tahrirXabar ?? javobXabar)?.matn ?? "Fayl"}
+                  </span>
+                  <button type="button" onClick={bekorQil} aria-label="Bekor qilish">
+                    <X className="size-4" aria-hidden="true" />
+                  </button>
+                </p>
+              ) : null}
               {fayl ? (
                 <p className="mb-2 flex items-center gap-2 rounded-xl bg-bg/60 px-3 py-1.5 text-xs">
                   <Paperclip className="size-3.5 shrink-0" aria-hidden="true" />

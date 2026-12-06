@@ -439,3 +439,22 @@ export async function azolikHolati(
   }
   return "yoq";
 }
+
+/** Platformadagi barcha odamlar (o‘zimdan tashqari) — «Bog‘lanishlar» qidiruvi uchun. */
+export async function barchaOdamlar(foydalanuvchiId: string): Promise<QisqaProfil[]> {
+  const supabase = await supabaseServer();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("profillar")
+    .select(QISQA_MAYDONLAR)
+    .neq("id", foydalanuvchiId)
+    .order("toliq_ism", { ascending: true })
+    .limit(1000);
+
+  if (error) {
+    console.error("Odamlarni olishda xato:", error.message);
+    return [];
+  }
+  return (data ?? []) as QisqaProfil[];
+}

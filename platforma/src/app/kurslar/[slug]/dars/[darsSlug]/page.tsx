@@ -69,6 +69,7 @@ export default async function DarsSahifasi({ params }: Props) {
         boshlangichKod={dars.boshlangich_kod}
         saqlanganKod={holat?.saqlangan_kod ?? null}
         tugatilgan={holat?.tugatilgan ?? false}
+        python={dars.kurs_slug.startsWith("python")}
         keyingiHref={
           keyingi ? `/kurslar/${dars.kurs_slug}/dars/${keyingi.slug}` : null
         }

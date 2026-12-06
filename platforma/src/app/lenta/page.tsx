@@ -2,18 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, Flame, GraduationCap, Users } from "lucide-react";
 import { Container } from "@/components/ui/primitives";
-import { LentaRoyxati } from "@/components/lenta/lenta-royxati";
 import { LahzalarRoyxati } from "@/components/lahzalar/lahzalar-royxati";
 import { DuelBanneri } from "@/components/bosh-sahifa/duel-banneri";
 import { TopRoyxati } from "@/components/duel/top-royxati";
 import { profilTalabQil } from "@/lib/auth";
-import { lentaPostlari } from "@/lib/data/lenta";
 import { lahzalarLentasi } from "@/lib/data/lahzalar-lenta";
 import { duelRaqiblari, duelTop, meningDuellarim, meningStatistikam } from "@/lib/data/duel";
 import { yozilganKurslar } from "@/lib/data/panel";
 import { kelayotganTadbirlar, onlaynFoydalanuvchilar } from "@/lib/data/tadbirlar";
 import { supabaseServer } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Bosh sahifa",
@@ -38,15 +35,12 @@ function kunlikIlhom() {
 const sana = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" });
 
-export default async function BoshSahifa({ searchParams }: { searchParams: Promise<{ bolim?: string }> }) {
+export default async function BoshSahifa() {
   const profil = await profilTalabQil("/lenta");
-  const { bolim } = await searchParams;
-  const fikrlar = bolim === "fikrlar";
   const supabase = await supabaseServer();
 
-  const [lahzalar, postlar, raqiblar, duellar, haftalik, stat, kurslar, tadbirlar, onlayn] = await Promise.all([
-    fikrlar ? null : lahzalarLentasi(profil.id),
-    fikrlar ? lentaPostlari(profil.id) : null,
+  const [lahzalar, raqiblar, duellar, haftalik, stat, kurslar, tadbirlar, onlayn] = await Promise.all([
+    lahzalarLentasi(profil.id),
     duelRaqiblari(profil.id),
     meningDuellarim(profil.id),
     duelTop(true),
@@ -95,34 +89,7 @@ export default async function BoshSahifa({ searchParams }: { searchParams: Promi
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <main className="min-w-0">
-          <div role="tablist" aria-label="Lenta bo‘limlari" className="mb-4 flex gap-1 rounded-full border border-border-subtle p-0.5 w-fit">
-            {[
-              ["lahzalar", "Lahzalar", "/lenta"],
-              ["fikrlar", "Fikrlar", "/lenta?bolim=fikrlar"],
-            ].map(([k, n, h]) => (
-              <Link
-                key={k}
-                href={h}
-                role="tab"
-                aria-selected={(k === "fikrlar") === fikrlar}
-                className={cn(
-                  "rounded-full px-4 py-1.5 text-sm font-extrabold transition-colors",
-                  (k === "fikrlar") === fikrlar ? "bg-gold-400 text-ink-950" : "text-fg-muted hover:text-fg",
-                )}
-              >
-                {n}
-              </Link>
-            ))}
-          </div>
-
-          {fikrlar && postlar ? (
-            <LentaRoyxati
-              boshlangich={postlar.postlar}
-              davomi={postlar.davomi}
-              yuklashXatosi={postlar.xato || !supabase}
-              men={men}
-            />
-          ) : lahzalar ? (
+          {lahzalar ? (
             <LahzalarRoyxati
               boshlangich={lahzalar.lahzalar}
               davomi={lahzalar.davomi}

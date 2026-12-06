@@ -58,6 +58,8 @@ export function LahzaKartasi({
   const [tasdiq, setTasdiq] = useState(false);
   const [band, setBand] = useState(false);
   const [xato, setXato] = useState<string | null>(null);
+  const [repostForma, setRepostForma] = useState(false);
+  const [repostIzohi, setRepostIzohi] = useState("");
 
   const uzun = sozlarSoni(asos.matn) > UZUN_SOZ;
 
@@ -81,14 +83,16 @@ export function LahzaKartasi({
     setBand(false);
   }
 
-  async function repost() {
+  async function repost(izoh = "") {
     if (!men || band) return;
     setBand(true);
     setXato(null);
-    const n = await repostniAlmashtir(asos.id, asos.ozim_repost);
+    const n = await repostniAlmashtir(asos.id, asos.ozim_repost, izoh);
     if (!n.ok) {
       setXato(n.xato);
     } else {
+      setRepostForma(false);
+      setRepostIzohi("");
       asosYangilandi(asos.id, { repostlar_soni: n.malumot.repostlar_soni, ozim_repost: n.malumot.ozim_repost });
       if (n.malumot.repost) repostYaratildi(n.malumot.repost);
       else repostOlindi(asos.id);
@@ -114,19 +118,27 @@ export function LahzaKartasi({
   return (
     <article className="surface-card space-y-4 p-4 sm:p-5">
       {repostMi ? (
-        <p className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
-          <Repeat2 className="size-4 text-gold-300" aria-hidden="true" />
-          <span>
-            {lahza.muallif.username ? (
-              <Link href={`/profil/${lahza.muallif.username}`} className="font-bold text-fg hover:text-gold-300">
-                {lahza.muallif.toliq_ism}
-              </Link>
-            ) : (
-              <span className="font-bold text-fg">{lahza.muallif.toliq_ism}</span>
-            )}{" "}
-            repost qildi · <time dateTime={lahza.yaratilgan}>{tadbirSanasi(lahza.yaratilgan)}</time>
-          </span>
-        </p>
+        <div className="space-y-3">
+          <div className="flex items-start gap-3">
+            <MuallifAvatari ism={lahza.muallif.toliq_ism} url={lahza.muallif.avatar_url} className="size-10" />
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-fg-muted">
+                <Repeat2 className="size-4 text-gold-300" aria-hidden="true" />
+                {lahza.muallif.username ? (
+                  <Link href={`/profil/${lahza.muallif.username}`} className="font-extrabold text-fg hover:text-gold-300">
+                    {lahza.muallif.toliq_ism}
+                  </Link>
+                ) : (
+                  <span className="font-extrabold text-fg">{lahza.muallif.toliq_ism}</span>
+                )}
+                <span>repost qildi · <time dateTime={lahza.yaratilgan}>{tadbirSanasi(lahza.yaratilgan)}</time></span>
+              </p>
+              {lahza.matn ? (
+                <p className="mt-1.5 whitespace-pre-wrap break-words text-[0.95rem] leading-relaxed text-fg">{lahza.matn}</p>
+              ) : null}
+            </div>
+          </div>
+        </div>
       ) : null}
 
       <header className="flex items-start gap-3">
@@ -238,8 +250,9 @@ export function LahzaKartasi({
         {men ? (
           <button
             type="button"
-            onClick={() => void repost()}
+            onClick={() => (asos.ozim_repost ? void repost() : setRepostForma((v) => !v))}
             disabled={band || asosOzimniki}
+            aria-expanded={asos.ozim_repost ? undefined : repostForma}
             aria-pressed={asos.ozim_repost}
             title={asosOzimniki ? "O‘z lahzangizni repost qilib bo‘lmaydi" : asos.ozim_repost ? "Repostni bekor qilish" : "Repost qilish"}
             aria-label={asos.ozim_repost ? "Repostni bekor qilish" : "Repost qilish"}
@@ -255,6 +268,34 @@ export function LahzaKartasi({
           </Link>
         )}
       </footer>
+
+      {repostForma && men && !asos.ozim_repost ? (
+        <div className="space-y-2 rounded-xl border border-border-subtle bg-bg/50 p-3">
+          <label className="block text-xs font-extrabold text-fg-muted" htmlFor={`repost-izoh-${lahza.id}`}>
+            Repostga izoh qo‘shing (ixtiyoriy)
+          </label>
+          <textarea
+            id={`repost-izoh-${lahza.id}`}
+            value={repostIzohi}
+            onChange={(e) => setRepostIzohi(e.target.value.slice(0, 1000))}
+            rows={3}
+            placeholder="Fikringizni yozing…"
+            className="w-full resize-y rounded-xl border border-border-subtle bg-bg-card px-3 py-2 text-sm text-fg outline-none focus:border-gold-400/70"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-fg-muted">{repostIzohi.length}/1000</span>
+            <span className="flex gap-2">
+              <Button type="button" size="sm" variant="secondary" onClick={() => { setRepostForma(false); setRepostIzohi(""); }} disabled={band}>
+                Bekor qilish
+              </Button>
+              <Button type="button" size="sm" onClick={() => void repost(repostIzohi)} disabled={band}>
+                {band ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Repeat2 className="size-4" aria-hidden="true" />}
+                Repost qilish
+              </Button>
+            </span>
+          </div>
+        </div>
+      ) : null}
 
       {panel === "layk" ? <Laykchilar lahzaId={asos.id} versiya={laykVersiya} /> : null}
       {panel === "izoh" ? (

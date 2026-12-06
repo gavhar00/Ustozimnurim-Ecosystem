@@ -40,7 +40,13 @@ export type Xabar = {
   fayl_hajmi: number | null;
   oqilgan: string | null;
   yaratilgan: string;
+  javob_id?: string | null;
+  tahrirlangan?: string | null;
+  javob?: { id: string; matn: string | null; fayl_turi: "rasm" | "fayl" | null; fayl_nomi: string | null; men: boolean } | null;
+  reaksiya?: { men: string | null; boshqa: string | null };
 };
+
+export const XABAR_REAKSIYALARI = ["👍", "❤️", "😂", "🔥", "🎉", "😮", "😢", "🙏"] as const;
 
 export type SuhbatDueli = {
   id: string;

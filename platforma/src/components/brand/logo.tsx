@@ -37,9 +37,9 @@ export function LogoFull({
   size?: number;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
+    <span className={cn("logo-plita inline-flex items-center gap-2.5", className)}>
       <LogoMark size={size} />
-      <span className="text-[1.15rem] font-extrabold tracking-tight text-fg">
+      <span className="logo-yozuv text-[1.15rem] font-extrabold tracking-tight text-fg">
         Ustozim<span className="text-gold-400">Nurim</span>
       </span>
     </span>

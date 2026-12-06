@@ -14,7 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { FormXabar } from "@/components/ui/form";
 import { darsniSaqla } from "@/app/dars/amallar";
-import { kodniYurgiz } from "@/components/dars/kod-sandbox";
+import { kodniYurgiz, pythonniYurgiz } from "@/components/dars/kod-sandbox";
 import { HtmlKorinish } from "@/components/dars/html-korinish";
 
 type Natija = { turi: "chiqish" | "xato"; qatorlar: string[] } | null;
@@ -27,6 +27,7 @@ export function InteraktivDars({
   saqlanganKod,
   tugatilgan,
   keyingiHref,
+  python = false,
 }: {
   darsId: string;
   yoriqnoma: string | null;
@@ -35,6 +36,7 @@ export function InteraktivDars({
   saqlanganKod: string | null;
   tugatilgan: boolean;
   keyingiHref: string | null;
+  python?: boolean;
 }) {
   const asl = boshlangichKod ?? "// Kodni shu yerga yozing\n";
   // HTML/CSS darsi: boshlang‘ich kod teg bilan boshlansa, konsol o‘rniga
@@ -52,10 +54,45 @@ export function InteraktivDars({
     setIshlamoqda(true);
     setNatija(null);
     try {
-      setNatija(await kodniYurgiz(kod));
+      setNatija(await (python ? pythonniYurgiz(kod) : kodniYurgiz(kod)));
     } finally {
       setIshlamoqda(false);
     }
+  }
+
+  function muharrirTugmasi(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    const t = e.currentTarget;
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      if (!ishlamoqda) void ishgaTushir();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      saqla(false);
+      return;
+    }
+    if (e.key !== "Tab") return;
+    e.preventDefault();
+    const probel = python ? "    " : "  ";
+    const bosh = t.selectionStart;
+    const oxir = t.selectionEnd;
+    if (e.shiftKey) {
+      // Joriy qator boshidagi ichkarilikni olib tashlaydi.
+      const qatorBoshi = kod.lastIndexOf("\n", bosh - 1) + 1;
+      const old = kod.slice(qatorBoshi).match(new RegExp(`^ {1,${probel.length}}`))?.[0] ?? "";
+      if (!old) return;
+      setKod(kod.slice(0, qatorBoshi) + kod.slice(qatorBoshi + old.length));
+      requestAnimationFrame(() => {
+        t.selectionStart = Math.max(qatorBoshi, bosh - old.length);
+        t.selectionEnd = Math.max(qatorBoshi, oxir - old.length);
+      });
+      return;
+    }
+    setKod(kod.slice(0, bosh) + probel + kod.slice(oxir));
+    requestAnimationFrame(() => {
+      t.selectionStart = t.selectionEnd = bosh + probel.length;
+    });
   }
 
   function saqla(tugat: boolean) {
@@ -137,7 +174,10 @@ export function InteraktivDars({
             id="dars-kod"
             value={kod}
             onChange={(e) => setKod(e.target.value)}
+            onKeyDown={muharrirTugmasi}
             spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
             rows={14}
             className="w-full resize-y bg-transparent px-5 py-4 font-mono text-[0.86rem] leading-relaxed text-champagne outline-none"
           />
