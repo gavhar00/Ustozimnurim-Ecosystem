@@ -41,7 +41,7 @@ export function FoydalanuvchiMenyusi({ profil }: { profil: NavProfil }) {
         onClick={() => setOchiq((v) => !v)}
         aria-expanded={ochiq}
         aria-haspopup="menu"
-        className="inline-flex items-center gap-2 rounded-pill border border-border-subtle py-1.5 pl-1.5 pr-3.5 transition-colors hover:border-border-strong"
+        className="inline-flex items-center gap-2 rounded-pill border border-border-subtle py-1.5 pl-1.5 pr-1.5 transition-colors sm:pr-3.5 hover:border-border-strong"
       >
         <span
           aria-hidden="true"

@@ -95,6 +95,7 @@ export async function lahzalarLentasi(
     .from("lahzalar")
     .select(USTUNLAR)
     .eq("holat", "tasdiqlangan")
+    .eq("hikoya", false)
     .order("yaratilgan", { ascending: false })
     .limit(LAHZA_SAHIFA_HAJMI + 1);
   if (tadbirSlug) {

@@ -97,16 +97,35 @@ export async function lahzaYarat(kirish: {
   matn: string;
   rasmlar: string[];
 }): Promise<AmalNatijasi<LahzaPost>> {
+  return yaratish(kirish, false);
+}
+
+/** Yangi Lahza (Stories): faqat bosh sahifadagi qatorda 24 soat ko‘rinadi, lentaga tushmaydi. */
+export async function hikoyaYarat(kirish: {
+  matn: string;
+  rasmlar: string[];
+}): Promise<AmalNatijasi<LahzaPost>> {
+  return yaratish(kirish, true);
+}
+
+const HIKOYA_MAKS_SOZ = 100;
+
+async function yaratish(
+  kirish: { matn: string; rasmlar: string[] },
+  hikoya: boolean,
+): Promise<AmalNatijasi<LahzaPost>> {
   const k = await kirganFoydalanuvchi();
   if (xatoMi(k)) return { ok: false, xato: k.xato };
 
   const matn = typeof kirish?.matn === "string" ? kirish.matn.replace(/\r\n/g, "\n").trim() : "";
-  if (sozlarSoni(matn) > LAHZA_MAKS_SOZ) {
-    return { ok: false, xato: `Matn ${LAHZA_MAKS_SOZ} ta so‘zdan oshmasligi kerak.` };
+  const maksSoz = hikoya ? HIKOYA_MAKS_SOZ : LAHZA_MAKS_SOZ;
+  if (sozlarSoni(matn) > maksSoz) {
+    return { ok: false, xato: `Matn ${maksSoz} ta so‘zdan oshmasligi kerak.` };
   }
   if (matn.length > 60000) return { ok: false, xato: "Matn juda uzun." };
   const rasmlar = rasmlarniTekshir(kirish?.rasmlar ?? [], k.id);
   if (!rasmlar) return { ok: false, xato: "Rasmlar noto‘g‘ri yuklangan. Qayta urinib ko‘ring." };
+  if (hikoya && rasmlar.length > 1) return { ok: false, xato: "Lahzaga bitta rasm qo‘shish mumkin." };
   if (!matn && rasmlar.length === 0) {
     return { ok: false, xato: "Matn yozing yoki rasm qo‘shing." };
   }
@@ -120,6 +139,7 @@ export async function lahzaYarat(kirish: {
       rasm_url: rasmlar[0] ?? null,
       rozilik: true,
       holat: "tasdiqlangan",
+      hikoya,
     })
     .select(USTUNLAR)
     .single();
@@ -128,7 +148,8 @@ export async function lahzaYarat(kirish: {
     return { ok: false, xato: "Lahzani joylab bo‘lmadi. Qayta urinib ko‘ring." };
   }
   const [lahza] = await lahzalarniTayyorla(k.supabase, [data as never], k.id);
-  revalidatsiya();
+  if (hikoya) revalidatePath("/lenta");
+  else revalidatsiya();
   return { ok: true, malumot: lahza };
 }
 
@@ -199,6 +220,7 @@ export async function laykchilarniOl(lahzaId: string): Promise<AmalNatijasi<Lahz
 export async function repostniAlmashtir(
   aslId: string,
   hozirRepost: boolean,
+  izoh = "",
 ): Promise<AmalNatijasi<{ repostlar_soni: number; ozim_repost: boolean; repost: LahzaPost | null }>> {
   const k = await kirganFoydalanuvchi();
   if (xatoMi(k)) return { ok: false, xato: k.xato };
@@ -214,7 +236,7 @@ export async function repostniAlmashtir(
   } else {
     const { data, error } = await k.supabase
       .from("lahzalar")
-      .insert({ profil_id: k.id, asl_id: aslId, matn: "", rozilik: true, holat: "tasdiqlangan" })
+      .insert({ profil_id: k.id, asl_id: aslId, matn: matnTozala(izoh, 1000), rozilik: true, holat: "tasdiqlangan" })
       .select(USTUNLAR)
       .single();
     if (error || !data) {

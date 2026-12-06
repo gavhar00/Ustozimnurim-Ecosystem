@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
+import { HikoyaYozish } from "@/components/lahzalar/hikoya-yozish";
 import { MuallifAvatari } from "@/components/lenta/muallif-avatari";
 import type { HikoyaGuruh } from "@/lib/data/lahzalar-hikoya";
 import { cn } from "@/lib/utils";
@@ -39,11 +41,13 @@ function korilganlarniSaqla(s: Set<string>) {
   }
 }
 
-type Men = { toliq_ism: string; avatar_url: string | null } | null;
+type Men = { id: string; toliq_ism: string; avatar_url: string | null } | null;
 
 export function HikoyalarQatori({ guruhlar, men }: { guruhlar: HikoyaGuruh[]; men: Men }) {
   const [korilgan, setKorilgan] = useState<Set<string>>(() => new Set());
   const [ochiq, setOchiq] = useState<number | null>(null);
+  const [yozish, setYozish] = useState(false);
+  const router = useRouter();
   const qator = useRef<HTMLDivElement>(null);
   const sudrash = useRef({ faol: false, x: 0, boshlandi: 0, harakat: false });
 
@@ -112,8 +116,9 @@ export function HikoyalarQatori({ guruhlar, men }: { guruhlar: HikoyaGuruh[]; me
         className="surface-card flex cursor-grab touch-pan-x snap-x gap-4 overflow-x-auto overscroll-x-contain px-4 py-4 select-none active:cursor-grabbing sm:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {men ? (
-          <Link
-            href="/lahzalar"
+          <button
+            type="button"
+            onClick={() => setYozish(true)}
             draggable={false}
             className="group flex w-[4.5rem] shrink-0 snap-start flex-col items-center gap-1.5 sm:w-20"
           >
@@ -124,7 +129,7 @@ export function HikoyalarQatori({ guruhlar, men }: { guruhlar: HikoyaGuruh[]; me
               </span>
             </span>
             <span className="w-full truncate text-center text-[0.7rem] font-bold">Lahza qo‘shish</span>
-          </Link>
+          </button>
         ) : null}
 
         {tartib.map((g) => {
@@ -155,6 +160,10 @@ export function HikoyalarQatori({ guruhlar, men }: { guruhlar: HikoyaGuruh[]; me
           );
         })}
       </div>
+
+      {yozish && men ? (
+        <HikoyaYozish menId={men.id} yop={() => setYozish(false)} yaratildi={() => router.refresh()} />
+      ) : null}
 
       {ochiq !== null ? (
         <HikoyaKorgazmasi
