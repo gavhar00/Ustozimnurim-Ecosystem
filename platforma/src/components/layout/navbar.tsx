@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Bell, Code2, LayoutDashboard, Mail, MessagesSquare, Swords } from "lucide-react";
-import { LogoFull, LogoMark } from "@/components/brand/logo";
+import { LogoFull } from "@/components/brand/logo";
 import { XabarBelgisi } from "@/components/layout/xabar-belgisi";
 import { OrqagaTugma } from "@/components/layout/orqaga-tugma";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -55,20 +55,19 @@ export function Navbar({
         "sticky top-0",
         "z-50 border-b transition-colors duration-300",
         suzuvchi
-          ? "border-border-subtle bg-bg/70 shadow-[0_18px_40px_-30px_rgb(0_0_0/0.9)] backdrop-blur-2xl backdrop-saturate-150"
+          ? "border-border-subtle bg-bg shadow-[0_18px_40px_-30px_rgb(0_0_0/0.9)] md:bg-bg/70 md:backdrop-blur-2xl md:backdrop-saturate-150"
           : "border-transparent bg-transparent",
       )}
     >
       <Container className="flex h-18 items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-          {!bosh ? <OrqagaTugma zaxira={profil ? "/lenta" : "/"} className={ikonaTugma} /> : null}
-          <Link href={profil ? "/lenta" : "/"} aria-label="UstozimNurim — bosh sahifa">
-            <span className="sm:hidden"><LogoMark size={32} /></span>
-            <span className="hidden sm:inline"><LogoFull /></span>
+          {!bosh ? <OrqagaTugma zaxira={profil ? "/lenta" : "/"} className={cn(ikonaTugma, "hidden md:inline-flex")} /> : null}
+          <Link href={profil ? "/lenta" : "/"} aria-label="UstozimNurim — bosh sahifa" className="hidden sm:inline-flex">
+            <LogoFull />
           </Link>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <ThemeToggle className={ikonaTugma} />
 
           {profil ? (
@@ -86,7 +85,7 @@ export function Navbar({
                 <span className="hidden sm:inline">Xabarlar</span>
                 <XabarBelgisi />
               </Link>
-              <Link href="/amaliyot" className={cn(tugma("/amaliyot"), "hidden md:inline-flex")} aria-label="Amaliyot">
+              <Link href="/panel/kurslarim?tab=amaliyot" className={cn(tugma("/amaliyot"), "hidden md:inline-flex")} aria-label="Amaliyot">
                 <Code2 className="size-[18px]" aria-hidden="true" />
                 <span className="hidden sm:inline">Amaliyot</span>
               </Link>
