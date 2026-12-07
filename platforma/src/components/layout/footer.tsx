@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogoFull } from "@/components/brand/logo";
 import { Container } from "@/components/ui/primitives";
 import { FOOTER_HAVOLALAR } from "@/lib/navigatsiya";
+import { cn } from "@/lib/utils";
 
 const IJTIMOIY = [
   { nom: "Telegram", href: "https://t.me/ustozimnurim" },
@@ -9,9 +10,10 @@ const IJTIMOIY = [
   { nom: "Instagram", href: "https://instagram.com/ustozimnurim" },
 ];
 
-export function Footer() {
+/** `yashirinTelefonda` — kirgan foydalanuvchiga telefonda ko‘rsatilmaydi (pastda menyu bor). */
+export function Footer({ yashirinTelefonda = false }: { yashirinTelefonda?: boolean }) {
   return (
-    <footer className="mt-24 border-t border-border-subtle bg-ink-900/60">
+    <footer className={cn("mt-24 border-t border-border-subtle bg-ink-900/60", yashirinTelefonda && "hidden md:block")}>
       <Container className="py-14">
         <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div className="max-w-xs">

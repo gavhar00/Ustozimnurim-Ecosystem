@@ -106,7 +106,7 @@ export default async function RootLayout({
         <main id="asosiy-kontent" className={profil ? "pb-20 md:pb-0" : undefined}>
           <HarakatSozlamasi>{children}</HarakatSozlamasi>
         </main>
-        <Footer />
+        <Footer yashirinTelefonda={Boolean(profil)} />
         {profil ? <PastkiMenyu /> : null}
         <AiMentorWidget />
       </body>
