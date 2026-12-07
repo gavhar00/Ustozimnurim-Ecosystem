@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Bell, Code2, LayoutDashboard, Mail, MessagesSquare, Swords } from "lucide-react";
-import { LogoFull } from "@/components/brand/logo";
+import { LogoFull, LogoMark } from "@/components/brand/logo";
 import { XabarBelgisi } from "@/components/layout/xabar-belgisi";
 import { OrqagaTugma } from "@/components/layout/orqaga-tugma";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -62,8 +62,9 @@ export function Navbar({
       <Container className="flex h-18 items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           {!bosh ? <OrqagaTugma zaxira={profil ? "/lenta" : "/"} className={cn(ikonaTugma, "hidden md:inline-flex")} /> : null}
-          <Link href={profil ? "/lenta" : "/"} aria-label="UstozimNurim — bosh sahifa" className="hidden sm:inline-flex">
-            <LogoFull />
+          <Link href={profil ? "/lenta" : "/"} aria-label="UstozimNurim — bosh sahifa" className="inline-flex">
+            <LogoMark size={34} className="sm:hidden" />
+            <LogoFull className="hidden sm:inline-flex" />
           </Link>
         </div>
 
