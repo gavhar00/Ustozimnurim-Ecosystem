@@ -21,7 +21,7 @@ export function ParolTiklashFormasi() {
     setXato(null);
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/parolni-yangilash`,
+      redirectTo: `${window.location.origin}/auth/callback?next=/parolni-yangilash`,
     });
 
     if (error) {
