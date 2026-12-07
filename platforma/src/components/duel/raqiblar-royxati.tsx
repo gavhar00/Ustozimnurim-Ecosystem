@@ -57,7 +57,7 @@ export function RaqiblarRoyxati({ raqiblar }: { raqiblar: DuelRaqibi[] }) {
       ) : (
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
           {korinadigan.map((r) => (
-            <li key={r.id} className="surface-card flex items-center gap-3 p-4">
+            <li key={r.id} className="surface-card flex min-w-0 items-center gap-3 p-4">
               <MuallifAvatari ism={r.toliq_ism} url={r.avatar_url} className="size-12" />
               <div className="min-w-0 flex-1">
                 <Link href={r.username ? `/profil/${r.username}` : "#"} className="block truncate font-extrabold hover:text-gold-300">
@@ -67,7 +67,7 @@ export function RaqiblarRoyxati({ raqiblar }: { raqiblar: DuelRaqibi[] }) {
                   {r.yonalish ? yonalishNomi(r.yonalish) : r.kasb ?? "Yo‘nalish tanlanmagan"} · {r.reyting} ball · {r.galabalar} g‘alaba
                 </p>
               </div>
-              <Button size="sm" onClick={() => setTanlangan(r)}>
+              <Button size="sm" className="shrink-0" onClick={() => setTanlangan(r)}>
                 <Swords className="size-4" aria-hidden="true" />
                 Chaqirish
               </Button>

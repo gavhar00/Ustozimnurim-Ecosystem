@@ -430,3 +430,18 @@ button:not(:disabled):active,
   transform: scale(0.97);
   transition-duration: 80ms;
 }
+
+/* ------------------------------------------------------------
+   Telefonda sahifa «sochilib» ketmasligi uchun:
+   `grid` ustuni kontent kengligiga qarab cho‘zilmasin (uzun matn
+   yoki tugmalar sahifani ekrandan kengaytirib yubormasin).
+   Aniq `grid-cols-*` yozilgan joylar bu qoidani bosib o‘tadi.
+   ------------------------------------------------------------ */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body {
+    overflow-x: clip;
+  }
+}
