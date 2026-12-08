@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { createClient } from "@supabase/supabase-js";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Rol } from "@/lib/rollar";
 
@@ -210,8 +211,16 @@ export async function parolHavolasiniYubor(email: string): Promise<AdminHolati> 
   const protokol = sarlavhalar.get("x-forwarded-proto") ?? "https";
   const bosh = host ? `${protokol}://${host}` : "https://www.ustozimnurim.uz";
 
-  const { error } = await supabase.auth.resetPasswordForEmail(manzil, {
-    redirectTo: `${bosh}/auth/callback?next=/parolni-yangilash`,
+  // Admin brauzerida «code verifier» qolmasligi uchun PKCE'siz (implicit) klient ishlatiladi —
+  // shunda havola foydalanuvchining o‘z telefonida/kompyuterida ham ochiladi.
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const kalit = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !kalit) return { xato: "Baza ulanmagan." };
+  const oddiy = createClient(url, kalit, {
+    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { error } = await oddiy.auth.resetPasswordForEmail(manzil, {
+    redirectTo: `${bosh}/parolni-yangilash`,
   });
   if (error) {
     console.error("Tiklash havolasini yuborishda xato:", error.message);

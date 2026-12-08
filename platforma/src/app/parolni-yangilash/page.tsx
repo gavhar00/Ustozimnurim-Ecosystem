@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { AuthQobiq } from "@/components/auth/auth-qobiq";
 import { ParolYangilashFormasi } from "@/components/auth/parol-yangilash-formasi";
-import { supabaseServer } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Yangi parol o‘rnatish",
   robots: { index: false, follow: false },
 };
 
-export default async function ParolniYangilashSahifasi() {
-  const supabase = await supabaseServer();
-  const { data } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
-  // Havola orqali kelmagan (sessiyasiz) foydalanuvchi avval tiklash so‘rovini yuboradi.
-  if (!data.user) redirect("/parolni-tiklash?xato=havola");
-
+export default function ParolniYangilashSahifasi() {
+  // Sessiya (yoki havoladagi token) tekshiruvi brauzerda, forma ichida bajariladi.
   return (
     <AuthQobiq
       sarlavha="Yangi parol o‘rnating"
