@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Rol } from "@/lib/rollar";
 
@@ -188,4 +189,33 @@ export async function rolniOzgartir(
 
   revalidatePath("/admin/foydalanuvchilar");
   return { muvaffaqiyat: "Rol yangilandi." };
+}
+
+/**
+ * Foydalanuvchiga parolni tiklash havolasini yuboradi (admin uchun).
+ * Parol ko‘rinmaydi — foydalanuvchi o‘zi emailidagi havola orqali yangisini qo‘yadi.
+ */
+export async function parolHavolasiniYubor(email: string): Promise<AdminHolati> {
+  const supabase = await supabaseServer();
+  if (!supabase) return { xato: "Baza ulanmagan." };
+
+  const { data: admin } = await supabase.rpc("admin_mi");
+  if (admin !== true) return { xato: "Bu amal faqat admin uchun." };
+
+  const manzil = email.trim().toLowerCase();
+  if (!manzil.includes("@")) return { xato: "Bu hisobda email yo‘q." };
+
+  const sarlavhalar = await headers();
+  const host = sarlavhalar.get("x-forwarded-host") ?? sarlavhalar.get("host");
+  const protokol = sarlavhalar.get("x-forwarded-proto") ?? "https";
+  const bosh = host ? `${protokol}://${host}` : "https://www.ustozimnurim.uz";
+
+  const { error } = await supabase.auth.resetPasswordForEmail(manzil, {
+    redirectTo: `${bosh}/auth/callback?next=/parolni-yangilash`,
+  });
+  if (error) {
+    console.error("Tiklash havolasini yuborishda xato:", error.message);
+    return { xato: "Havolani yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring." };
+  }
+  return { muvaffaqiyat: `Havola ${manzil} manziliga yuborildi.` };
 }

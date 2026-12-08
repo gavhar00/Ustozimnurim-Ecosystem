@@ -8,12 +8,16 @@ export async function GET(request: NextRequest) {
   // Parolni tiklash havolasi: sessiya ochiladi va to‘g‘ridan-to‘g‘ri yangi parol sahifasiga o‘tiladi.
   const parolTiklash = next.startsWith("/parolni-yangilash");
   const xatoManzili = parolTiklash ? "/parolni-tiklash?xato=havola" : "/kirish?xato=oauth";
+  const tokenHash = request.nextUrl.searchParams.get("token_hash");
   const supabase = await supabaseServer();
-  if (!supabase || !code) {
+  if (!supabase || (!code && !tokenHash)) {
     return NextResponse.redirect(new URL(xatoManzili, request.url));
   }
 
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  // token_hash — email havolasi (boshqa qurilmada ham ishlaydi); code — OAuth/PKCE.
+  const { error } = tokenHash
+    ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" })
+    : await supabase.auth.exchangeCodeForSession(code as string);
   if (error) {
     return NextResponse.redirect(new URL(xatoManzili, request.url));
   }

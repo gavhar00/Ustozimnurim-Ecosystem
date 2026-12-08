@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Users } from "lucide-react";
 import { RolTanlagich } from "@/components/admin/rol-tanlagich";
+import { ParolHavolasiTugmasi } from "@/components/admin/parol-havolasi-tugmasi";
 import { EmptyState } from "@/components/ui/empty-state";
 import { profilTalabQil } from "@/lib/auth";
 import { adminFoydalanuvchilari } from "@/lib/data/admin";
@@ -52,21 +53,33 @@ export default async function AdminFoydalanuvchilar() {
                   <p className="truncate font-bold text-fg">
                     {f.toliq_ism || "Ism kiritilmagan"}
                   </p>
+                  {f.email ? (
+                    <p className="truncate text-xs font-semibold text-fg-muted">{f.email}</p>
+                  ) : null}
                   <p className="text-xs text-fg-muted">
+                    Ro‘yxatdan o‘tgan:{" "}
                     {new Intl.DateTimeFormat("uz-UZ", {
                       day: "numeric",
                       month: "long",
                       year: "numeric",
                     }).format(new Date(f.yaratilgan))}
+                    {" · "}
+                    {f.oxirgi_kirish
+                      ? `oxirgi kirish: ${new Intl.DateTimeFormat("uz-UZ", { day: "numeric", month: "short" }).format(new Date(f.oxirgi_kirish))}`
+                      : "hali kirmagan"}
+                    {f.usul && f.usul !== "email" ? ` · ${f.usul}` : ""}
                   </p>
                 </div>
               </div>
 
-              <RolTanlagich
-                foydalanuvchiId={f.id}
-                joriyRol={f.rol}
-                ozi={f.id === men.id}
-              />
+              <div className="flex shrink-0 flex-col items-end gap-2">
+                <RolTanlagich
+                  foydalanuvchiId={f.id}
+                  joriyRol={f.rol}
+                  ozi={f.id === men.id}
+                />
+                <ParolHavolasiTugmasi email={f.usul === "email" ? f.email : null} />
+              </div>
             </li>
           ))}
         </ul>

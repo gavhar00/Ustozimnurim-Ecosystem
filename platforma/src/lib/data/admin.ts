@@ -110,8 +110,12 @@ export type AdminFoydalanuvchi = {
   yaratilgan: string;
 };
 
-/** Foydalanuvchilar ro'yxati — faqat admin ko'radi (RLS). */
-export async function adminFoydalanuvchilari(): Promise<AdminFoydalanuvchi[]> {
+export type AdminHisob = { email: string | null; oxirgi_kirish: string | null; usul: string };
+
+/** Foydalanuvchilar ro'yxati — faqat admin ko'radi (RLS). Email va oxirgi kirish admin-RPC orqali. */
+export async function adminFoydalanuvchilari(): Promise<
+  (AdminFoydalanuvchi & AdminHisob)[]
+> {
   const supabase = await supabaseServer();
   if (!supabase) return [];
 
@@ -125,7 +129,21 @@ export async function adminFoydalanuvchilari(): Promise<AdminFoydalanuvchi[]> {
     console.error("Foydalanuvchilarni olishda xato:", error.message);
     return [];
   }
-  return (data ?? []) as AdminFoydalanuvchi[];
+
+  const hisoblar = new Map<string, AdminHisob>();
+  const { data: hd, error: hx } = await supabase.rpc("admin_hisob_malumoti");
+  if (hx) {
+    console.error("Hisob ma'lumotini olishda xato:", hx.message);
+  } else {
+    for (const h of (hd ?? []) as (AdminHisob & { id: string })[]) {
+      hisoblar.set(h.id, { email: h.email, oxirgi_kirish: h.oxirgi_kirish, usul: h.usul });
+    }
+  }
+
+  return ((data ?? []) as AdminFoydalanuvchi[]).map((f) => ({
+    ...f,
+    ...(hisoblar.get(f.id) ?? { email: null, oxirgi_kirish: null, usul: "email" }),
+  }));
 }
 
 export type AdminSertifikat = {
